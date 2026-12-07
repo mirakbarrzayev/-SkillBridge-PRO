@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillBridge Pro - Təhsil və Əmək Bazarı Analitika Platforması</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; scroll-behavior: smooth; }
+        .gradient-text { background: linear-gradient(135deg, #2563eb, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 flex items-center justify-center text-white font-bold text-lg shadow-md">SB</div>
+                <span class="font-extrabold text-xl tracking-tight text-slate-900">Skill<span class="text-blue-600">Bridge</span> <span class="text-xs font-semibold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-md ml-1">PRO</span></span>
+            </div>
+
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button id="btnStudentView" onclick="switchView('student')" class="px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-600 shadow-sm transition">
+                    Tələbə Paneli
+                </button>
+                <button id="btnUniView" onclick="switchView('university')" class="px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                    Universitet / Analitika
+                </button>
+            </div>
+
+            <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                <span>PDF / Çap Et</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== STUDENT VIEW ==================== -->
+    <main id="studentView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+        <!-- Hero & Save Box -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-8 no-print">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-4">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    Əmək Bazarı Uyğunlaşdırma və Yol Xəritəsi Platforması
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+                    Nəzəri biliklərini <span class="gradient-text">real iş tələbləri</span> ilə ölç və fərdi yol xəritəni qur
+                </h1>
+                <p class="mt-3 text-slate-600 text-sm sm:text-base">
+                    Hər bacarıq üzrə səviyyəni seç, mini-testlərlə özünü yoxla, uyğun vakansiyaları gör, müsahibə suallarına bax, CV mətni yarat və fərdi öyrənmə planı əldə et.
+                </p>
+            </div>
+            <div class="w-full lg:w-80 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Tələbənin Adı və Soyadı</label>
+                    <input type="text" id="studentNameInput" placeholder="Ad, soyad yaz" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <button onclick="saveAnalysisRecord()" id="saveDbBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2.5 rounded-xl transition shadow-sm">
+                    Nəticəni Analitikaya Əlavə Et
+                </button>
+                <button onclick="resetStudentProfile()" class="w-full bg-white hover:bg-slate-100 text-slate-600 text-xs font-bold py-2 rounded-xl border border-slate-200 transition">
+                    Seçimləri Sıfırla
+                </button>
+                <p id="saveStatusMsg" class="text-xs text-center text-emerald-600 font-semibold hidden">Nəticə analitika panelinə qeyd edildi!</p>
+            </div>
+        </div>
+
+        <!-- Step 1: Skill Levels & Live Metrics -->
+        <section class="grid lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6 print-shadow-none">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+                    <div>
+                        <span class="text-xs font-bold text-blue-600 uppercase">Addım 1</span>
+                        <h2 class="text-xl font-bold text-slate-900">Hədəf Peşə və Bacarıq Səviyyələri</h2>
+                    </div>
+                    <select id="roleSelect" class="p-3 rounded-xl border border-slate-300 bg-slate-50 font-bold text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"></select>
+                </div>
+
+                <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 text-xs text-blue-900">
+                    <strong>Səviyyə izahı:</strong> 0 = Bilmirəm | 1 = Başlanğıc (Nəzəri) | 2 = Orta (Praktik) | 3 = İrəli (Layihə təcrübəsi)
+                </div>
+
+                <div id="skillsList" class="space-y-4"></div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Overall Score & Portfolio Readiness -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm print-shadow-none">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Ümumi Bazar Hazırlığı</span>
+                    <h3 id="selectedRoleTitle" class="text-lg font-bold text-slate-900 mt-1">Yüklənir...</h3>
+
+                    <div class="mt-5 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="flex items-end justify-between mb-2">
+                            <span class="text-sm font-semibold text-slate-600">Uyğunluq Faizi</span>
+                            <span id="overallScoreText" class="text-4xl font-extrabold text-blue-600">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                            <div id="overallProgressBar" class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p id="scoreAdviceText" class="text-xs text-slate-600 mt-3 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Portfolio Completion Mini Bar -->
+                    <div class="mt-4 p-4 rounded-2xl bg-violet-50/60 border border-violet-100">
+                        <div class="flex items-center justify-between text-xs font-bold text-violet-950 mb-1.5">
+                            <span>Tamamlanan Yol Xəritəsi / Praktika</span>
+                            <span id="portfolioReadinessText">0 / 0 addım</span>
+                        </div>
+                        <div class="w-full bg-violet-200/70 h-2 rounded-full overflow-hidden">
+                            <div id="portfolioProgressBar" class="bg-violet-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Vacancies -->
+                    <div class="mt-6">
+                        <h4 class="text-sm font-bold text-slate-900 mb-3 flex items-center justify-between">
+                            <span>Real Vakansiya Simulyatoru</span>
+                            <span class="text-xs font-normal text-slate-400">Tələb müqayisəsi</span>
+                        </h4>
+                        <div id="vacanciesContainer" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- CV & GitHub Generator -->
+                <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md print-shadow-none space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-base font-bold flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            CV & GitHub Xülasə Generatoru
+                        </h4>
+                        <button onclick="copyCvSummary()" class="no-print text-xs font-bold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition">
+                            Kopyala
+                        </button>
+                    </div>
+                    <p id="cvSummaryText" class="text-xs text-slate-300 leading-relaxed bg-white/5 p-3.5 rounded-2xl border border-white/10"></p>
+                    <p id="copyStatusMsg" class="text-xs text-emerald-400 font-semibold hidden">Mətn mübadilə buferinə kopyalandı!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Personalized Roadmap -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm print-shadow-none">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 pb-6 mb-6">
+                <div>
+                    <span class="text-xs font-bold text-blue-600 uppercase">Addım 2 — Fərdi İnkişaf Planı</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Öyrənmə Yol Xəritəsi (Roadmap)</h2>
+                    <p class="text-sm text-slate-500 mt-1">Bazar minimumu (Orta səviyyə) altında qalan bacarıqlar üzrə addım-addım plan.</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex items-center gap-4 no-print">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Həftəlik dərs saatın:</label>
+                        <div class="flex items-center gap-2 mt-1">
+                            <input type="number" id="weeklyHoursInput" value="10" min="2" max="60" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-center">
+                            <span class="text-xs text-slate-500">saat / həftə</span>
+                        </div>
+                    </div>
+                    <div class="border-l border-slate-200 pl-4">
+                        <span class="block text-xs text-slate-500">Qalan müddət:</span>
+                        <span id="estimatedWeeksText" class="text-lg font-extrabold text-blue-600">0 həftə</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roadmap Filter Buttons -->
+            <div class="flex flex-wrap items-center gap-2 mb-6 no-print">
+                <button onclick="setRoadmapFilter('all')" id="filterAll" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">Hamısı</button>
+                <button onclick="setRoadmapFilter('pending')" id="filterPending" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Gözləyən / Aktiv</button>
+                <button onclick="setRoadmapFilter('done')" id="filterDone" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Tamamlananlar</button>
+            </div>
+
+            <div id="roadmapList" class="space-y-4"></div>
+        </section>
+
+        <!-- Step 3: Interview Prep Questions -->
+        <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm print-shadow-none">
+            <span class="text-xs font-bold text-violet-600 uppercase">Addım 3 — Müsahibə Hazırlığı</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Seçilən Peşə Üzrə Əsas Müsahibə Sualları</h2>
+            <p class="text-sm text-slate-500 mt-1 mb-6">Junior və təcrübə müsahibələrində tez-tez soruşulan suallar və cavabda diqqət edilməli məqamlar.</p>
+            <div id="interviewContainer" class="grid md:grid-cols-3 gap-5"></div>
+        </section>
+    </main>
+
+    <!-- ==================== UNIVERSITY ANALYTICS VIEW ==================== -->
+    <main id="universityView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold text-violet-600 uppercase">Universitet və Kafedra İdarəetmə Paneli</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Tələbələrin Əmək Bazarına Hazırlıq Statistikası</h2>
+                </div>
+                <button onclick="resetAnalyticsLogs()" class="no-print text-xs font-bold text-slate-600 hover:text-red-600 bg-slate-100 hover:bg-red-50 px-3.5 py-2 rounded-xl border border-slate-200 transition">
+                    Nümunə Bazaya Sıfırla
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2">
+                Bu panel tələbələrin ən çox hansı praktik bacarıqlarda çətinlik çəkdiyini göstərir və tədris planlarını bazar tələblərinə uyğunlaşdırmağa kömək edir.
+            </p>
+
+            <div class="grid sm:grid-cols-3 gap-6 mt-8">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-500 uppercase">Analiz Edilən Tələbə Sayı</span>
+                    <div id="kpiTotalStudents" class="text-3xl font-extrabold text-slate-900 mt-2">0</div>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-500 uppercase">Orta Bazar Uyğunluğu</span>
+                    <div id="kpiAvgScore" class="text-3xl font-extrabold text-blue-600 mt-2">0%</div>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-500 uppercase">Ən Kritik Boşluq Sahəsi</span>
+                    <div id="kpiTopGap" class="text-base font-extrabold text-amber-600 mt-2">-</div>
+                </div>
+            </div>
+
+            <!-- Curriculum Recommendation Box -->
+            <div id="curriculumAdviceBox" class="mt-6 p-4 rounded-2xl bg-violet-50 border border-violet-200 text-xs sm:text-sm text-violet-950"></div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-4">Ən Çox Çatışmayan Bacarıqlar</h3>
+                    <div id="topGapsContainer" class="space-y-4"></div>
+                </div>
+
+                <div class="pt-6 border-t border-slate-100">
+                    <h4 class="text-sm font-bold text-slate-900 mb-3">İxtisaslar Üzrə Tələbə Seçimi</h4>
+                    <div id="roleDistributionContainer" class="space-y-2.5 text-xs"></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm overflow-x-auto">
+                <h3 class="text-lg font-bold text-slate-900 mb-4">Son Qiymətləndirmə Nəticələri</h3>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-bold text-slate-400 uppercase">
+                            <th class="py-3 px-2">Tələbə</th>
+                            <th class="py-3 px-2">Hədəf Peşə</th>
+                            <th class="py-3 px-2">Uyğunluq</th>
+                            <th class="py-3 px-2">Tarix</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentLogsTable" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MINI QUIZ MODAL ==================== -->
+    <div id="quizModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                    <span class="text-xs font-bold text-blue-600 uppercase">Sürətli Bilik Yoxlanışı</span>
+                    <h3 id="quizSkillTitle" class="text-lg font-bold text-slate-900">Bacarıq Testi</h3>
+                </div>
+                <button onclick="closeQuizModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+            </div>
+            <div id="quizQuestionsContainer" class="py-5 space-y-5 max-h-[60vh] overflow-y-auto"></div>
+            <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                <button onclick="closeQuizModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Ləğv et</button>
+                <button onclick="submitQuiz()" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white">Nəticəni Təsdiqlə</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ROLES_DATA = {
+            frontend: {
+                title: "Frontend Proqramçı (React / Web)",
+                skills: [
+                    {
+                        id: "html_css", name: "HTML5 & Müasir CSS (Flexbox/Grid)", weight: 15, hours: 20,
+                        desc: "Semantik HTML və responsiv dizayn strukturları.",
+                        task: "Mobil uyğun şəxsi portfolio veb-saytı yığ.",
+                        resource: "MDN Web Docs — CSS Layout & Flexbox Guide",
+                        quiz: [
+                            { q: "Flexbox-da elementləri üfüqi mərkəzləşdirmək üçün hansı xüsusiyyət istifadə olunur?", options: ["align-items: center", "justify-content: center", "text-align: middle"], ans: 1 },
+                            { q: "Hansı HTML teqi semantik sayılır?", options: ["<div>", "<span>", "<article>"], ans: 2 }
+                        ]
+                    },
+                    {
+                        id: "js_es6", name: "JavaScript (ES6+ & Async)", weight: 25, hours: 45,
+                        desc: "DOM manipulyasiyası, Promises, Async/Await və Fetch API.",
+                        task: "Açıq API-dən məlumat çəkən hava proqnozu tətbiqi yaz.",
+                        resource: "JavaScript.info — The Modern JavaScript Tutorial",
+                        quiz: [
+                            { q: "const ilə elan edilən dəyişənin dəyəri sonradan dəyişdirilə bilərmi?", options: ["Bəli", "Xeyr (yenidən mənimsədilə bilməz)", "Yalnız funksiyada"], ans: 1 },
+                            { q: "fetch() funksiyası nə qaytarır?", options: ["JSON obyekti", "Promise", "Array"], ans: 1 }
+                        ]
+                    },
+                    {
+                        id: "git", name: "Git və GitHub (Komanda işi)", weight: 15, hours: 10,
+                        desc: "Versiya nəzarəti, Branching, Merge və Pull Request.",
+                        task: "Layihəni GitHub-a yüklə və yeni branch üzərindən PR yarat.",
+                        resource: "Git SCM Book & GitHub Skills",
+                        quiz: [
+                            { q: "Yeni branch yaradıb ona keçmək üçün hansı əmr istifadə olunur?", options: ["git checkout -b ad", "git push origin", "git init branch"], ans: 0 },
+                            { q: "Dəyişiklikləri lokal repozitoriyaya yazmaq əmri hansıdır?", options: ["git push", "git commit", "git clone"], ans: 1 }
+                        ]
+                    },
+                    {
+                        id: "react", name: "React.js (Hooks & State)", weight: 25, hours: 50,
+                        desc: "Komponent arxitekturası, useState, useEffect və Context API.",
+                        task: "Filtrləmə və axtarış funksiyalı Kanban tapşırıq lövhəsi qur.",
+                        resource: "React.dev — Rəsmi İnteraktiv Sənədlər",
+                        quiz: [
+                            { q: "Komponent ilk dəfə render olunanda yan təsirləri (API sorğusu) idarə etmək üçün hansı hook istifadə olunur?", options: ["useState", "useEffect", "useRef"], ans: 1 },
+                            { q: "React-da məlumat valideyn komponentdən uşaq komponentə necə ötürülür?", options: ["State ilə", "Props ilə", "Redux olmadan mümkün deyil"], ans: 1 }
+                        ]
+                    },
+                    {
+                        id: "rest_api", name: "REST API İnteqrasiyası", weight: 20, hours: 15,
+                        desc: "HTTP metodları (GET, POST, PUT, DELETE), JSON və error handling.",
+                        task: "Tam CRUD əməliyyatları edən frontend tətbiqi qoş.",
+                        resource: "RESTfulAPI.net & Axios Documentation",
+                        quiz: [
+                            { q: "Serverdə yeni resurs yaratmaq üçün hansı HTTP metodu istifadə olunur?", options: ["GET", "POST", "DELETE"], ans: 1 },
+                            { q: "404 status kodu nəyi bildirir?", options: ["Server xətası", "Uğurlu sorğu", "Resurs tapılmadı"], ans: 2 }
+                        ]
+                    }
+                ],
+                vacancies: [
+                    { company: "FinTech Baku", role: "Junior Frontend Developer", req: { html_css: 3, js_es6: 2, git: 2, react: 2, rest_api: 2 } },
+                    { company: "Global Tech Studio", role: "React Intern / Junior", req: { html_css: 2, js_es6: 2, git: 1, react: 2, rest_api: 1 } }
+                ],
+                interviews: [
+                    { q: "useEffect dependency array boş ([]) olduqda və ya dəyişən veriləndə nə fərq yaranır?", tip: "Boş array yalnız mount zamanı işləyir; dəyişən veriləndə həmin dəyişən yeniləndikcə təkrarlanır." },
+                    { q: "Promise və async/await arasındakı əsas fərq nədir?", tip: "async/await Promise üzərində qurulmuş daha oxunaqlı sintaksisdir; xəta idarəsində try/catch istifadə olunur." },
+                    { q: "Responsiv dizaynda Flexbox və CSS Grid-i nə vaxt seçmək daha məqsədəuyğundur?", tip: "Birölçülü sıralama/hizalama üçün Flexbox, ikiölçülü sətir-sütun layout üçün Grid daha uyğundur." }
+                ]
+            },
+            backend: {
+                title: "Backend Proqramçı (Python / API)",
+                skills: [
+                    {
+                        id: "py_oop", name: "Python & OOP Prinsipləri", weight: 20, hours: 30,
+                        desc: "Siniflər, irsiyyət, dekoratorlar və təmiz kod standartları.",
+                        task: "Bank və ya kitabxana idarəetmə sistemini OOP ilə yaz.",
+                        resource: "Real Python — Object-Oriented Programming",
+                        quiz: [
+                            { q: "Python siniflərində konstruktor metodu hansıdır?", options: ["__start__", "__init__", "__main__"], ans: 1 },
+                            { q: "Dəyişməz (immutable) məlumat tipi hansıdır?", options: ["list", "dict", "tuple"], ans: 2 }
+                        ]
+                    },
+                    {
+                        id: "sql_db", name: "Relasiyalı Verilənlər Bazası (SQL)", weight: 25, hours: 35,
+                        desc: "PostgreSQL/MSSQL, JOIN-lər, indekslər və normallaşdırma.",
+                        task: "E-ticarət sistemi üçün əlaqəli cədvəllər və hesabat sorğuları qur.",
+                        resource: "PostgreSQL Tutorial & SQLBolt",
+                        quiz: [
+                            { q: "Hər iki cədvəldə uyğun gələn sətirləri qaytaran birləşmə hansıdır?", options: ["LEFT JOIN", "INNER JOIN", "FULL JOIN"], ans: 1 },
+                            { q: "Cədvəldə unikal identifikator hansı açarla təyin olunur?", options: ["FOREIGN KEY", "PRIMARY KEY", "INDEX"], ans: 1 }
+                        ]
+                    },
+                    {
+                        id: "fastapi", name: "FastAPI / Django REST Framework", weight: 25, hours: 40,
+                        desc: "REST API arxitekturası, Pydantic validasiya və ORM.",
+                        task: "İstifadəçi və məhsul idarəetməsi olan tam API yaz.",
+                        resource: "FastAPI Rəsmi Sənədləri (tiangolo.com)",
+                        quiz: [
+                            { q: "FastAPI-də məlumatların validasiyası üçün hansı kitabxana istifadə olunur?", options: ["Pydantic", "NumPy", "Pandas"], ans: 0 },
+                            { q: "Avtomatik Swagger sənədləri hansı ünvanda açılır?", options: ["/admin", "/docs", "/swagger-ui"], ans: 1 }
+                        ]
+                    },
+                    {
+                        id: "auth_sec", name: "Autentifikasiya və Təhlükəsizlik (JWT)", weight: 15, hours: 15,
+                        desc: "JWT tokenlər, şifrə hash-ləmə (bcrypt) və RBAC icazələr.",
+                        task: "API-yə Login/Register və rol əsaslı icazə sistemi əlavə et.",
+                        resource: "JWT.io & OWASP API Security Top 10",
+                        quiz: [
+                            { q: "Şifrələr bazada hansı formada saxlanmalıdır?", options: ["Açıq mətn (Plain text)", "Hash-lənmiş formada", "Base64 formatında"], ans: 1 },
+                            { q: "JWT nəyin qısaltmasıdır?", options: ["Java Web Token", "JSON Web Token", "Joined Web Transfer"], ans: 1 }
+                        ]
+                    },
+                    {
+                        id: "docker", name: "Git və Docker Əsasları", weight: 15, hours: 20,
+                        desc: "Tətbiqin konteynerləşdirilməsi və serverə yerləşdirilməsi.",
+                        task: "Backend və bazanı Docker Compose ilə birgə işə sal.",
+                        resource: "Docker Docs — Get Started Guide",
+                        quiz: [
+                            { q: "Docker imici yaratmaq üçün istifadə olunan fayl necə adlanır?", options: ["Docker.json", "Dockerfile", "Compose.yml"], ans: 1 },
+                            { q: "İşləyən konteynerləri görmək üçün hansı əmr yazılır?", options: ["docker ps", "docker run", "docker build"], ans: 0 }
+                        ]
+                    }
+                ],
+                vacancies: [
+                    { company: "AzCloud Solutions", role: "Junior Python Backend Developer", req: { py_oop: 3, sql_db: 2, fastapi: 2, auth_sec: 2, docker: 1 } },
+                    { company: "PayTech Azerbaijan", role: "Backend API Engineer", req: { py_oop: 3, sql_db: 3, fastapi: 3, auth_sec: 2, docker: 2 } }
+                ],
+                interviews: [
+                    { q: "INNER JOIN və LEFT JOIN arasındakı fərq nədir?", tip: "INNER JOIN yalnız uyğun sətirləri, LEFT JOIN isə sol cədvəlin bütün sətirlərini (uyğunluq olmasa belə NULL ilə) qaytarır." },
+                    { q: "Niyə şifrələri bazada düz mətn kimi deyil, salt + hash ilə saxlayırıq?", tip: "Baza sızması baş verdikdə belə orijinal şifrələrin bərpasını çətinləşdirmək və rainbow table hücumlarının qarşısını almaq üçün." },
+                    { q: "REST API-də 401 və 403 status kodları nə ilə fərqlənir?", tip: "401 kimlik doğrulaması (autentifikasiya) çatışmadıqda, 403 isə giriş edilsə belə icazə (avtorizasiya) olmadıqda qaytarılır." }
+                ]
+            },
+            fullstack: {
+                title: "Full-Stack Web Proqramçı",
+                skills: [
+                    { id: "fs_html_js", name: "HTML, CSS & Modern JavaScript", weight: 20, hours: 35, desc: "Frontend əsasları və dinamik interfeys.", task: "İnteraktiv veb-tətbiq interfeysi hazırla.", resource: "The Odin Project", quiz: [{ q: "DOM nədir?", options: ["Document Object Model", "Data Object Mode", "Digital Ordinance Map"], ans: 0 }] },
+                    { id: "fs_react", name: "React / Next.js", weight: 25, hours: 45, desc: "Müasir frontend framework və state idarəetməsi.", task: "SSR və ya SPA tətbiqi qur.", resource: "Next.js Learn", quiz: [{ q: "JSX nədir?", options: ["JavaScript XML", "Java Syntax Extension", "JSON XHR"], ans: 0 }] },
+                    { id: "fs_backend", name: "Node.js (Express) və ya Python API", weight: 25, hours: 40, desc: "Server tərəfi məntiqi və REST/GraphQL API.", task: "Backend API servisi yaz.", resource: "Node.js & Express Docs", quiz: [{ q: "Middleware nə iş görür?", options: ["Sorğu və cavab arasında əməliyyat aparır", "Yalnız CSS yükləyir", "Bazanı silir"], ans: 0 }] },
+                    { id: "fs_db", name: "SQL və NoSQL (PostgreSQL / MongoDB)", weight: 15, hours: 25, desc: "Məlumatların saxlanması və sorğulanması.", task: "Hər iki baza tipində CRUD yaz.", resource: "MongoDB University & PostgreSQL Docs", quiz: [{ q: "MongoDB məlumatları hansı formatda saxlayır?", options: ["BSON / JSON sənədlər", "CSV cədvəllər", "XML ağaclar"], ans: 0 }] },
+                    { id: "fs_deploy", name: "Git, CI/CD və Cloud Deploy", weight: 15, hours: 15, desc: "Vercel, Render və ya AWS üzərində layihənin yayımlanması.", task: "Tam layihəni canlı serverə yerləşdir.", resource: "Vercel & Render Documentation", quiz: [{ q: "CI/CD nə deməkdir?", options: ["Continuous Integration / Continuous Deployment", "Code Inspection / Code Debug", "Cloud Infrastructure / Cloud Data"], ans: 0 }] }
+                ],
+                vacancies: [
+                    { company: "StartUp Hub Baku", role: "Junior Full-Stack Developer", req: { fs_html_js: 3, fs_react: 2, fs_backend: 2, fs_db: 2, fs_deploy: 1 } }
+                ],
+                interviews: [
+                    { q: "CORS xətası nədir və niyə yaranır?", tip: "Brauzerin təhlükəsizlik siyasəti səbəbindən fərqli origin-dən edilən sorğuların server tərəfindən icazə verilməməsi halıdır." },
+                    { q: "SQL və NoSQL bazanı nəyə əsasən seçirsən?", tip: "Güclü əlaqəli sxem və tranzaksiyalar vacibdirsə SQL, çevik/dəyişən sənəd strukturu üçün NoSQL üstünlük qazanır." },
+                    { q: "Canlı deploy zamanı .env faylları niyə Git-ə yüklənməməlidir?", tip: "API açarları və baza parolları kimi həssas məlumatların açıq repozitoriyaya sızmasının qarşısını almaq üçün." }
+                ]
+            },
+            data: {
+                title: "Data Analitik (SQL / BI / Python)",
+                skills: [
+                    { id: "excel", name: "İrəli Səviyyə Excel (Pivot, XLOOKUP)", weight: 20, hours: 15, desc: "Data təmizləmə və sürətli hesabatlar.", task: "Satış datası üzərində dinamik Pivot hesabat qur.", resource: "Microsoft Excel Jet & Chandoo", quiz: [{ q: "Böyük cədvəlləri ümumiləşdirmək üçün hansı alət istifadə olunur?", options: ["Pivot Table", "Mail Merge", "Track Changes"], ans: 0 }] },
+                    { id: "sql_analytics", name: "Analitik SQL (CTE, Window Functions)", weight: 30, hours: 35, desc: "Mürəkkəb sorğular və kohort analizləri.", task: "Müştəri itkisi (Churn) analizi üçün SQL sorğusu yaz.", resource: "Mode Analytics SQL Tutorial", quiz: [{ q: "Nəticələri qruplaşdırmaq üçün hansı ifadə işlənir?", options: ["ORDER BY", "GROUP BY", "SORT BY"], ans: 1 }] },
+                    { id: "bi_tools", name: "Power BI və ya Tableau", weight: 25, hours: 30, desc: "DAX formulaları və interaktiv KPI dashboard-lar.", task: "İdarəetmə paneli (Executive Dashboard) yarat.", resource: "Microsoft Learn — Power BI Data Analyst", quiz: [{ q: "Power BI-da hesablamalar yazmaq üçün hansı dil istifadə olunur?", options: ["DAX", "T-SQL", "VBA"], ans: 0 }] },
+                    { id: "py_pandas", name: "Python (Pandas & NumPy)", weight: 15, hours: 30, desc: "Avtomatlaşdırılmış data emalı və EDA.", task: "Kaggle datası üzərində tam EDA notebook hazırla.", resource: "Kaggle Learn — Pandas Course", quiz: [{ q: "Pandas-da ikiölçülü cədvəl strukturu necə adlanır?", options: ["Series", "DataFrame", "Tensor"], ans: 1 }] },
+                    { id: "stats", name: "Tətbiqi Statistika və A/B Testləri", weight: 10, hours: 20, desc: "Hipotez testləri, p-value və korrelyasiya.", task: "A/B test nəticəsini statistik əsaslandır.", resource: "StatQuest with Josh Starmer", quiz: [{ q: "p-value < 0.05 adətən nəyi göstərir?", options: ["Statistik əhəmiyyətli fərq var", "Data xətalıdır", "Nəticə təsadüfidir"], ans: 0 }] }
+                ],
+                vacancies: [
+                    { company: "Telecom Analytics", role: "Junior Data Analyst", req: { excel: 3, sql_analytics: 2, bi_tools: 2, py_pandas: 1, stats: 2 } }
+                ],
+                interviews: [
+                    { q: "WHERE və HAVING arasındakı əsas fərq nədir?", tip: "WHERE qruplaşdırmadan əvvəl sətirləri, HAVING isə GROUP BY-dan sonra aqreqat nəticələri filtrləyir." },
+                    { q: "Dashboard hazırlayarkən ən vacib vizual prinsip nədir?", tip: "Hədəf auditoriyanın qərar verməsini asanlaşdırmaq; artıq qrafiklərdən qaçmaq və KPI-ları aydın göstərmək." },
+                    { q: "Boş (NULL) dəyərlərlə qarşılaşdıqda nə edirsən?", tip: "Dəyişənin mənasından asılı olaraq median/orta ilə doldurmaq, sıfır qəbul etmək və ya sətiri çıxarmaq qərarı verilir." }
+                ]
+            },
+            cyber: {
+                title: "Kiber Təhlükəsizlik Mütəxəssisi (SOC)",
+                skills: [
+                    { id: "net_sec", name: "Şəbəkə Texnologiyaları (TCP/IP, OSI, DNS)", weight: 30, hours: 35, desc: "Paket analizi, firewall və şəbəkə protokolları.", task: "Wireshark ilə şəbəkə trafikini analiz et.", resource: "Cisco Networking Academy & Professor Messer", quiz: [{ q: "HTTPS standart olaraq hansı portdan istifadə edir?", options: ["80", "443", "22"], ans: 1 }] },
+                    { id: "linux_admin", name: "Linux Sistem İnzibatçılığı və Bash", weight: 25, hours: 30, desc: "Fayl icazələri, proseslər, log analizi və skriptləmə.", task: "Log fayllarında şübhəli IP-ləri tapan Bash skripti yaz.", resource: "OverTheWire: Bandit Wargame", quiz: [{ q: "Linux-da fayl icazələrini dəyişmək əmri hansıdır?", options: ["chown", "chmod", "grep"], ans: 1 }] },
+                    { id: "web_vuln", name: "Web Zəiflikləri (OWASP Top 10)", weight: 25, hours: 35, desc: "SQL Injection, XSS, CSRF və müdafiə üsulları.", task: "PortSwigger Web Security Academy laboratoriyalarını həll et.", resource: "PortSwigger Web Security Academy", quiz: [{ q: "İstifadəçi girişinin yoxlanılmaması nəticəsində bazaya zərərli sorğu yeridilməsi nə adlanır?", options: ["XSS", "SQL Injection", "DDoS"], ans: 1 }] },
+                    { id: "siem", name: "SIEM və İnsidentlərin İdarə Edilməsi", weight: 20, hours: 25, desc: "Splunk/ELK log monitorinqi və insident cavablandırma.", task: "SIEM panelində brute-force hücumunu aşkarla.", resource: "TryHackMe — SOC Level 1 Path", quiz: [{ q: "SIEM sisteminin əsas funksiyası nədir?", options: ["Kod kompilyasiyası", "Təhlükəsizlik loglarının toplanması və analizi", "Veb dizayn"], ans: 1 }] }
+                ],
+                vacancies: [
+                    { company: "CyberShield AZ", role: "Junior SOC Analyst (Tier 1)", req: { net_sec: 3, linux_admin: 2, web_vuln: 2, siem: 2 } }
+                ],
+                interviews: [
+                    { q: "TCP və UDP arasındakı fərq nədir?", tip: "TCP bağlantıya əsaslanır, etibarlılıq və sıra zəmanəti verir; UDP isə daha sürətli, lakin bağlantısız protokoldur." },
+                    { q: "SQL Injection hücumunun qarşısını ən effektiv necə almaq olar?", tip: "Parameterized queries / prepared statements istifadə etmək və giriş məlumatlarını yoxlamaq." },
+                    { q: "False Positive və True Positive alert nə deməkdir?", tip: "True Positive real təhlükənin düzgün aşkarlanması, False Positive isə təhlükəsiz fəaliyyətin səhvən xəbərdarlıq kimi görünməsidir." }
+                ]
+            },
+            uiux: {
+                title: "UI/UX Dizayner",
+                skills: [
+                    { id: "ux_res", name: "UX Araşdırma və User Persona", weight: 20, hours: 20, desc: "Müsahibələr, rəqib analizi və istifadəçi yolu (User Journey).", task: "Tələbə tətbiqi üçün UX araşdırma hesabatı hazırla.", resource: "Nielsen Norman Group Articles", quiz: [{ q: "User Persona nədir?", options: ["Hədəf istifadəçini təmsil edən uydurma profil", "Proqramçı hesabı", "Rəng palitrası"], ans: 0 }] },
+                    { id: "wireframe", name: "Wireframing və İnformasiya Arxitekturası", weight: 20, hours: 20, desc: "Struktur sxemlər və ekran axınları.", task: "6 ekranlı mobil tətbiq wireframe-i çək.", resource: "Interaction Design Foundation", quiz: [{ q: "Low-fidelity wireframe-in əsas məqsədi nədir?", options: ["Son rəngləri seçmək", "Struktur və funksionallığı sürətli planlamaq", "Animasiya yazmaq"], ans: 1 }] },
+                    { id: "figma", name: "Figma (Auto Layout & Design Systems)", weight: 35, hours: 40, desc: "Komponentlər, variantlar, tokenlər və UI Kit.", task: "Tam komponent bazalı UI Kit yarat.", resource: "Figma Rəsmi YouTube Kanalı & Playground", quiz: [{ q: "Figma-da responsiv düymələr və kartlar qurmaq üçün əsas alət hansıdır?", options: ["Auto Layout", "Pen Tool", "Slice"], ans: 0 }] },
+                    { id: "proto_test", name: "Prototipləmə və Usability Test", weight: 25, hours: 20, desc: "İnteraktiv keçidlər və real istifadəçi testləri.", task: "İnteraktiv prototip qur və 3 nəfərlə test et.", resource: "Laws of UX (lawsofux.com)", quiz: [{ q: "Usability test nə zaman keçirilməlidir?", options: ["Yalnız məhsul bazara çıxandan sonra", "Dizayn prosesinin erkən və son mərhələlərində", "Heç vaxt"], ans: 1 }] }
+                ],
+                vacancies: [
+                    { company: "Digital Agency Baku", role: "Junior UI/UX Designer", req: { ux_res: 2, wireframe: 2, figma: 3, proto_test: 2 } }
+                ],
+                interviews: [
+                    { q: "UI və UX arasındakı fərqi qısa necə izah edərsən?", tip: "UX istifadəçinin məhsulla ümumi təcrübəsi və axını, UI isə interfeysin vizual görünüşü və interaktiv elementləridir." },
+                    { q: "Design System komanda işində nəyi yaxşılaşdırır?", tip: "Vizual ardıcıllığı qoruyur, dizayner-developer əməkdaşlığını sürətləndirir və təkrar istifadəni artırır." },
+                    { q: "Usability test zamanı istifadəçinin axında ilişdiyini görsən nə edərsən?", tip: "İstifadəçiyə ipucu vermədən müşahidə edər, səbəbi qeyd edər və ekran iyerarxiyasını sadələşdirərəm." }
+                ]
+            }
+        };
+
+        const DEFAULT_ANALYTICS_LOGS = [
+            { student_name: "Aysel Məmmədova", role_key: "frontend", role_title: "Frontend Proqramçı (React / Web)", match_score: 42, missing_skills: ["React.js (Hooks & State)", "REST API İnteqrasiyası", "Git və GitHub (Komanda işi)"], created_at: "2026-12-01 10:30" },
+            { student_name: "Rəşad Əliyev", role_key: "backend", role_title: "Backend Proqramçı (Python / API)", match_score: 55, missing_skills: ["Autentifikasiya və Təhlükəsizlik (JWT)", "Git və Docker Əsasları", "FastAPI / Django REST Framework"], created_at: "2026-12-02 14:15" },
+            { student_name: "Nigar Həsənova", role_key: "data", role_title: "Data Analitik (SQL / BI / Python)", match_score: 48, missing_skills: ["Power BI və ya Tableau", "Python (Pandas & NumPy)", "Analitik SQL (CTE, Window Functions)"], created_at: "2026-12-03 16:45" },
+            { student_name: "Tural Quliyev", role_key: "frontend", role_title: "Frontend Proqramçı (React / Web)", match_score: 35, missing_skills: ["React.js (Hooks & State)", "Git və GitHub (Komanda işi)", "REST API İnteqrasiyası"], created_at: "2026-12-04 11:20" },
+            { student_name: "Elvin Kərimov", role_key: "cyber", role_title: "Kiber Təhlükəsizlik Mütəxəssisi (SOC)", match_score: 50, missing_skills: ["SIEM və İnsidentlərin İdarə Edilməsi", "Web Zəiflikləri (OWASP Top 10)"], created_at: "2026-12-05 09:50" }
+        ];
+
+        let currentRoleKey = "frontend";
+        let skillLevels = {};
+        let roadmapFilter = "all";
+        let completedRoadmapSteps = new Set(JSON.parse(localStorage.getItem("sb_completed_steps") || "[]"));
+        let analyticsLogs = JSON.parse(localStorage.getItem("sb_analytics_logs") || "null");
+        let activeQuizSkill = null;
+
+        if (!Array.isArray(analyticsLogs) || analyticsLogs.length === 0) {
+            analyticsLogs = [...DEFAULT_ANALYTICS_LOGS];
+            localStorage.setItem("sb_analytics_logs", JSON.stringify(analyticsLogs));
+        }
+
+        const levelLabels = ["Yoxdur", "Başlanğıc", "Orta", "İrəli"];
+        const levelMultipliers = { 0: 0, 1: 0.4, 2: 0.75, 3: 1.0 };
+
+        function initApp() {
+            const roleSelect = document.getElementById("roleSelect");
+            roleSelect.innerHTML = "";
+            Object.keys(ROLES_DATA).forEach(key => {
+                const opt = document.createElement("option");
+                opt.value = key;
+                opt.textContent = ROLES_DATA[key].title;
+                roleSelect.appendChild(opt);
+            });
+
+            const savedState = JSON.parse(localStorage.getItem("sb_user_state") || "null");
+            if (savedState && ROLES_DATA[savedState.roleKey]) {
+                currentRoleKey = savedState.roleKey;
+                roleSelect.value = currentRoleKey;
+                skillLevels = savedState.levels || {};
+            } else {
+                resetLevelsForRole(currentRoleKey);
+            }
+
+            renderStudentDashboard();
+        }
+
+        function resetLevelsForRole(roleKey) {
+            skillLevels = {};
+            ROLES_DATA[roleKey].skills.forEach(s => { skillLevels[s.id] = 0; });
+        }
+
+        function resetStudentProfile() {
+            resetLevelsForRole(currentRoleKey);
+            saveLocalState();
+            renderStudentDashboard();
+        }
+
+        function saveLocalState() {
+            localStorage.setItem("sb_user_state", JSON.stringify({ roleKey: currentRoleKey, levels: skillLevels }));
+            localStorage.setItem("sb_completed_steps", JSON.stringify([...completedRoadmapSteps]));
+        }
+
+        document.getElementById("roleSelect").addEventListener("change", (e) => {
+            currentRoleKey = e.target.value;
+            resetLevelsForRole(currentRoleKey);
+            saveLocalState();
+            renderStudentDashboard();
+        });
+
+        document.getElementById("weeklyHoursInput").addEventListener("input", renderStudentDashboard);
+
+        function setSkillLevel(skillId, lvl) {
+            skillLevels[skillId] = lvl;
+            saveLocalState();
+            renderStudentDashboard();
+        }
+
+        function setRoadmapFilter(filterName) {
+            roadmapFilter = filterName;
+            ["all", "pending", "done"].forEach(f => {
+                const btn = document.getElementById("filter" + f.charAt(0).toUpperCase() + f.slice(1));
+                if (f === filterName) {
+                    btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition";
+                } else {
+                    btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+                }
+            });
+            renderStudentDashboard();
+        }
+
+        function getCurrentEvaluation() {
+            const role = ROLES_DATA[currentRoleKey];
+            let totalScore = 0;
+            const missingSkills = [];
+            const strongSkills = [];
+
+            role.skills.forEach(skill => {
+                const currentLvl = skillLevels[skill.id] || 0;
+                totalScore += skill.weight * levelMultipliers[currentLvl];
+                if (currentLvl < 2) missingSkills.push(skill);
+                else strongSkills.push(skill.name);
+            });
+
+            return {
+                role,
+                score: Math.round(totalScore),
+                missingSkills,
+                strongSkills
+            };
+        }
+
+        function renderStudentDashboard() {
+            const { role, score: roundedScore, missingSkills, strongSkills } = getCurrentEvaluation();
+            document.getElementById("selectedRoleTitle").textContent = role.title;
+
+            const skillsList = document.getElementById("skillsList");
+            skillsList.innerHTML = "";
+
+            role.skills.forEach(skill => {
+                const currentLvl = skillLevels[skill.id] || 0;
+                const card = document.createElement("div");
+                card.className = "p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:border-blue-300 transition";
+
+                let buttonsHtml = "";
+                [0, 1, 2, 3].forEach(lvl => {
+                    const active = currentLvl === lvl;
+                    const btnClass = active
+                        ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100";
+                    buttonsHtml += `<button onclick="setSkillLevel('${skill.id}', ${lvl})" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold transition ${btnClass}">${levelLabels[lvl]}</button>`;
+                });
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-900">${skill.name}</h4>
+                            <span class="text-xs text-slate-400">Bazar çəkisi: ${skill.weight}% • Tədris həcmi: ~${skill.hours} saat</span>
+                        </div>
+                        <button onclick="openQuizModal('${skill.id}')" class="no-print text-xs font-bold text-violet-600 bg-violet-50 hover:bg-violet-100 px-3 py-1.5 rounded-lg border border-violet-200 transition">
+                            Testlə Yoxla
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2">
+                        ${buttonsHtml}
+                    </div>
+                `;
+                skillsList.appendChild(card);
+            });
+
+            const scoreText = document.getElementById("overallScoreText");
+            const progressBar = document.getElementById("overallProgressBar");
+            const scoreAdvice = document.getElementById("scoreAdviceText");
+
+            scoreText.textContent = `${roundedScore}%`;
+            progressBar.style.width = `${roundedScore}%`;
+
+            if (roundedScore < 45) {
+                scoreText.className = "text-4xl font-extrabold text-amber-600";
+                progressBar.className = "bg-amber-500 h-full rounded-full transition-all duration-500";
+                scoreAdvice.textContent = "Universitet nəzəriyyəsi bazan var, lakin real vakansiyalar üçün praktik alətləri mənimsəməlisən.";
+            } else if (roundedScore < 80) {
+                scoreText.className = "text-4xl font-extrabold text-blue-600";
+                progressBar.className = "bg-blue-600 h-full rounded-full transition-all duration-500";
+                scoreAdvice.textContent = "Təcrübə proqramları (Internship) üçün yaxşı səviyyədəsən. Yol xəritəsindəki əsas boşluğu bağlasan Junior vakansiyalara hazırsan.";
+            } else {
+                scoreText.className = "text-4xl font-extrabold text-emerald-600";
+                progressBar.className = "bg-emerald-500 h-full rounded-full transition-all duration-500";
+                scoreAdvice.textContent = "Təbriklər! Sənin bacarıq profilin əmək bazarının real tələblərinə yüksək səviyyədə cavab verir.";
+            }
+
+            const totalSteps = missingSkills.length;
+            const doneStepsCount = missingSkills.filter(s => completedRoadmapSteps.has(`${currentRoleKey}_${s.id}`)).length;
+            const readinessPercent = totalSteps === 0 ? 100 : Math.round((doneStepsCount / totalSteps) * 100);
+            document.getElementById("portfolioReadinessText").textContent = totalSteps === 0
+                ? "Bütün addımlar hazırdır"
+                : `${doneStepsCount} / ${totalSteps} addım (${readinessPercent}%)`;
+            document.getElementById("portfolioProgressBar").style.width = `${readinessPercent}%`;
+
+            renderVacancies(role.vacancies, role.skills);
+            renderCvSummary(role.title, strongSkills, missingSkills);
+            renderRoadmap(missingSkills);
+            renderInterviews(role.interviews || []);
+        }
+
+        function renderVacancies(vacancies, skills) {
+            const container = document.getElementById("vacanciesContainer");
+            container.innerHTML = "";
+            const skillNameMap = Object.fromEntries(skills.map(s => [s.id, s.name]));
+
+            vacancies.forEach(vac => {
+                const reqKeys = Object.keys(vac.req);
+                let matchSum = 0;
+                const gapsForVac = [];
+
+                reqKeys.forEach(k => {
+                    const userLvl = skillLevels[k] || 0;
+                    const targetLvl = vac.req[k];
+                    matchSum += Math.min(userLvl / targetLvl, 1);
+                    if (userLvl < targetLvl) {
+                        gapsForVac.push(`${skillNameMap[k]} → ${levelLabels[targetLvl]}`);
+                    }
+                });
+
+                const vacPercent = Math.round((matchSum / reqKeys.length) * 100);
+                const badgeColor = vacPercent >= 75 ? "text-emerald-700 bg-emerald-50 border-emerald-200" : "text-amber-700 bg-amber-50 border-amber-200";
+
+                const div = document.createElement("div");
+                div.className = "p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5";
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900">${vac.role}</div>
+                            <div class="text-xs text-slate-500">${vac.company}</div>
+                        </div>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg border ${badgeColor}">${vacPercent}% uyğun</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">
+                        ${gapsForVac.length === 0 ? "Bu vakansiyanın bütün səviyyə tələblərinə cavab verirsən." : "Hədəf: " + gapsForVac.slice(0, 2).join(", ")}
+                    </p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderCvSummary(roleTitle, strongSkills, missingSkills) {
+            const name = document.getElementById("studentNameInput").value.trim() || "İnformasiya texnologiyaları tələbəsi";
+            const strongText = strongSkills.length > 0 ? strongSkills.join(", ") : "əsas nəzəri baza";
+            const focusText = missingSkills.length > 0 ? missingSkills.slice(0, 2).map(s => s.name).join(" və ") : "portfolio layihələrinin genişləndirilməsi";
+
+            const summary = `${name} — ${roleTitle} istiqamətində inkişaf edən namizəd. Praktik güclü sahələr: ${strongText}. Hazırda ${focusText} üzrə praktik tapşırıq və layihələr üzərində işləyir.`;
+            document.getElementById("cvSummaryText").textContent = summary;
+        }
+
+        function copyCvSummary() {
+            const text = document.getElementById("cvSummaryText").textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const msg = document.getElementById("copyStatusMsg");
+                msg.classList.remove("hidden");
+                setTimeout(() => msg.classList.add("hidden"), 2500);
+            });
+        }
+
+        function renderRoadmap(missingSkills) {
+            const roadmapList = document.getElementById("roadmapList");
+            roadmapList.innerHTML = "";
+
+            const weeklyHours = Math.max(1, parseInt(document.getElementById("weeklyHoursInput").value) || 10);
+            let totalMissingHours = 0;
+
+            if (missingSkills.length === 0) {
+                document.getElementById("estimatedWeeksText").textContent = "0 həftə (Hazırsan!)";
+                roadmapList.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center">
+                        <h3 class="text-lg font-bold text-emerald-900">Bütün əsas bazar bacarıqları üzrə minimum həddi keçmisən!</h3>
+                        <p class="text-sm text-emerald-700 mt-1">İndi portfolionu tamamlayıb vakansiyalara müraciət edə bilərsən.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            missingSkills.forEach(skill => {
+                const stepKey = `${currentRoleKey}_${skill.id}`;
+                const isDone = completedRoadmapSteps.has(stepKey);
+                if (!isDone) totalMissingHours += skill.hours;
+            });
+
+            const filteredSkills = missingSkills.filter(skill => {
+                const isDone = completedRoadmapSteps.has(`${currentRoleKey}_${skill.id}`);
+                if (roadmapFilter === "pending") return !isDone;
+                if (roadmapFilter === "done") return isDone;
+                return true;
+            });
+
+            if (filteredSkills.length === 0) {
+                roadmapList.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-600">
+                        Seçilmiş filtr üzrə uyğun addım tapılmadı.
+                    </div>
+                `;
+            } else {
+                filteredSkills.forEach((skill, idx) => {
+                    const stepKey = `${currentRoleKey}_${skill.id}`;
+                    const isDone = completedRoadmapSteps.has(stepKey);
+                    const weeksForSkill = Math.max(1, Math.ceil(skill.hours / weeklyHours));
+
+                    const card = document.createElement("div");
+                    card.className = `p-6 rounded-2xl border transition flex flex-col md:flex-row gap-5 items-start ${isDone ? "bg-emerald-50/40 border-emerald-200 opacity-75" : "bg-white border-slate-200 hover:border-blue-300"}`;
+
+                    card.innerHTML = `
+                        <div class="w-10 h-10 rounded-xl ${isDone ? "bg-emerald-600" : "bg-blue-600"} text-white font-bold flex items-center justify-center flex-shrink-0">
+                            ${isDone ? "✓" : idx + 1}
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="text-lg font-bold text-slate-900 ${isDone ? "line-through text-slate-500" : ""}">${skill.name}</h4>
+                                    <span class="text-[11px] font-bold text-blue-600">Bazar çəkisi: ${skill.weight}%</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">~${skill.hours} saat (${weeksForSkill} həftə)</span>
+                                    <button onclick="toggleRoadmapStep('${stepKey}')" class="no-print text-xs font-bold px-3 py-1 rounded-full border transition ${isDone ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}">
+                                        ${isDone ? "Tamamlandı ✓" : "Tamamlandı kimi işarələ"}
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-sm text-slate-600">${skill.desc}</p>
+                            <div class="grid sm:grid-cols-2 gap-3 pt-2">
+                                <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-xs text-blue-950">
+                                    <strong>Praktiki Layihə Tapşırığı:</strong> ${skill.task}
+                                </div>
+                                <div class="bg-violet-50/70 border border-violet-100 rounded-xl p-3 text-xs text-violet-950">
+                                    <strong>Tövsiyə Olunan Resurs:</strong> ${skill.resource}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    roadmapList.appendChild(card);
+                });
+            }
+
+            const totalWeeks = Math.ceil(totalMissingHours / weeklyHours);
+            document.getElementById("estimatedWeeksText").textContent = `${totalWeeks} həftə (${totalMissingHours} saat)`;
+        }
+
+        function toggleRoadmapStep(stepKey) {
+            if (completedRoadmapSteps.has(stepKey)) {
+                completedRoadmapSteps.delete(stepKey);
+            } else {
+                completedRoadmapSteps.add(stepKey);
+            }
+            saveLocalState();
+            renderStudentDashboard();
+        }
+
+        function renderInterviews(interviews) {
+            const container = document.getElementById("interviewContainer");
+            container.innerHTML = "";
+            interviews.forEach((item, idx) => {
+                const card = document.createElement("div");
+                card.className = "p-5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5";
+                card.innerHTML = `
+                    <span class="text-xs font-extrabold text-violet-600 uppercase">Sual #${idx + 1}</span>
+                    <h4 class="font-bold text-sm text-slate-900 leading-snug">${item.q}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed"><strong>Əsas məqam:</strong> ${item.tip}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==================== MINI QUIZ LOGIC ====================
+        function openQuizModal(skillId) {
+            const role = ROLES_DATA[currentRoleKey];
+            activeQuizSkill = role.skills.find(s => s.id === skillId);
+            if (!activeQuizSkill) return;
+
+            document.getElementById("quizSkillTitle").textContent = activeQuizSkill.name;
+            const container = document.getElementById("quizQuestionsContainer");
+            container.innerHTML = "";
+
+            activeQuizSkill.quiz.forEach((item, qIdx) => {
+                let optsHtml = "";
+                item.options.forEach((opt, oIdx) => {
+                    optsHtml += `
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+                            <input type="radio" name="quiz_q_${qIdx}" value="${oIdx}" class="text-blue-600">
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+
+                const qBlock = document.createElement("div");
+                qBlock.innerHTML = `
+                    <p class="font-bold text-sm text-slate-800 mb-2">${qIdx + 1}. ${item.q}</p>
+                    <div class="space-y-2">${optsHtml}</div>
+                `;
+                container.appendChild(qBlock);
+            });
+
+            document.getElementById("quizModal").classList.remove("hidden");
+        }
+
+        function closeQuizModal() {
+            document.getElementById("quizModal").classList.add("hidden");
+            activeQuizSkill = null;
+        }
+
+        function submitQuiz() {
+            if (!activeQuizSkill) return;
+            let correct = 0;
+            const total = activeQuizSkill.quiz.length;
+
+            activeQuizSkill.quiz.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="quiz_q_${qIdx}"]:checked`);
+                if (selected && parseInt(selected.value) === item.ans) {
+                    correct++;
+                }
+            });
+
+            let assignedLevel = 0;
+            const ratio = correct / total;
+            if (ratio === 1) assignedLevel = 3;
+            else if (ratio >= 0.5) assignedLevel = 2;
+            else if (correct > 0) assignedLevel = 1;
+
+            setSkillLevel(activeQuizSkill.id, assignedLevel);
+            alert(`Test nəticən: ${correct} / ${total} doğru cavab.\nSistem bu bacarıq üzrə səviyyəni "${levelLabels[assignedLevel]}" olaraq yenilədi.`);
+            closeQuizModal();
+        }
+
+        // ==================== ANALYTICS & UNIVERSITY PANEL ====================
+        function saveAnalysisRecord() {
+            const studentName = document.getElementById("studentNameInput").value.trim() || "Anonim Tələbə";
+            const { role, score, missingSkills } = getCurrentEvaluation();
+            const now = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+            analyticsLogs.unshift({
+                student_name: studentName,
+                role_key: currentRoleKey,
+                role_title: role.title,
+                match_score: score,
+                missing_skills: missingSkills.map(s => s.name),
+                created_at: stamp
+            });
+
+            localStorage.setItem("sb_analytics_logs", JSON.stringify(analyticsLogs));
+
+            const msg = document.getElementById("saveStatusMsg");
+            msg.classList.remove("hidden");
+            setTimeout(() => msg.classList.add("hidden"), 4000);
+        }
+
+        function resetAnalyticsLogs() {
+            analyticsLogs = [...DEFAULT_ANALYTICS_LOGS];
+            localStorage.setItem("sb_analytics_logs", JSON.stringify(analyticsLogs));
+            loadUniversityAnalytics();
+        }
+
+        function loadUniversityAnalytics() {
+            const totalStudents = analyticsLogs.length;
+            const avgScore = totalStudents > 0
+                ? Math.round(analyticsLogs.reduce((acc, item) => acc + item.match_score, 0) / totalStudents)
+                : 0;
+
+            const gapCounter = {};
+            const roleCounter = {};
+
+            analyticsLogs.forEach(item => {
+                (item.missing_skills || []).forEach(skillName => {
+                    gapCounter[skillName] = (gapCounter[skillName] || 0) + 1;
+                });
+                const rTitle = item.role_title || "Digər";
+                roleCounter[rTitle] = (roleCounter[rTitle] || 0) + 1;
+            });
+
+            const topGaps = Object.entries(gapCounter)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 6)
+                .map(([skill, count]) => ({ skill, count }));
+
+            document.getElementById("kpiTotalStudents").textContent = totalStudents;
+            document.getElementById("kpiAvgScore").textContent = `${avgScore}%`;
+            document.getElementById("kpiTopGap").textContent = topGaps.length > 0 ? topGaps[0].skill : "Yoxdur";
+
+            const adviceBox = document.getElementById("curriculumAdviceBox");
+            if (topGaps.length > 0) {
+                adviceBox.innerHTML = `<strong>Kurikulum və Kafedra Tövsiyəsi:</strong> Tələbələrdə ən çox <em>"${topGaps[0].skill}"</em> üzrə boşluq müşahidə olunur. Növbəti semestr üzrə laboratoriya və praktik layihə saatlarının bu istiqamətdə artırılması bazar uyğunluğunu yüksəldə bilər.`;
+            } else {
+                adviceBox.innerHTML = `<strong>Kurikulum Tövsiyəsi:</strong> Hazırda kritik bacarıq boşluğu qeydə alınmayıb.`;
+            }
+
+            const gapsContainer = document.getElementById("topGapsContainer");
+            gapsContainer.innerHTML = "";
+            const maxCount = topGaps.length > 0 ? topGaps[0].count : 1;
+
+            topGaps.forEach(item => {
+                const widthPercent = Math.round((item.count / maxCount) * 100);
+                gapsContainer.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-700">${item.skill}</span>
+                            <span class="text-amber-600">${item.count} tələbədə çatışmır</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-amber-500 h-full rounded-full" style="width: ${widthPercent}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const roleDistContainer = document.getElementById("roleDistributionContainer");
+            roleDistContainer.innerHTML = "";
+            Object.entries(roleCounter).sort((a, b) => b[1] - a[1]).forEach(([rName, cnt]) => {
+                roleDistContainer.innerHTML += `
+                    <div class="flex items-center justify-between py-1.5 px-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="font-semibold text-slate-700">${rName}</span>
+                        <span class="font-extrabold text-blue-600">${cnt} analiz</span>
+                    </div>
+                `;
+            });
+
+            const table = document.getElementById("recentLogsTable");
+            table.innerHTML = "";
+            analyticsLogs.slice(0, 10).forEach(log => {
+                const badgeClass = log.match_score >= 70 ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-blue-700";
+                table.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-2 font-bold text-slate-900">${log.student_name}</td>
+                        <td class="py-3 px-2 text-slate-600">${log.role_title}</td>
+                        <td class="py-3 px-2"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${badgeClass}">${log.match_score}%</span></td>
+                        <td class="py-3 px-2 text-xs text-slate-400">${log.created_at}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function switchView(view) {
+            const studentView = document.getElementById("studentView");
+            const uniView = document.getElementById("universityView");
+            const btnStudent = document.getElementById("btnStudentView");
+            const btnUni = document.getElementById("btnUniView");
+
+            if (view === "student") {
+                studentView.classList.remove("hidden");
+                uniView.classList.add("hidden");
+                btnStudent.className = "px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-600 shadow-sm transition";
+                btnUni.className = "px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+            } else {
+                studentView.classList.add("hidden");
+                uniView.classList.remove("hidden");
+                btnUni.className = "px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-violet-600 shadow-sm transition";
+                btnStudent.className = "px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+                loadUniversityAnalytics();
+            }
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
